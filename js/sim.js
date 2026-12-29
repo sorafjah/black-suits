@@ -1,5 +1,5 @@
 // 遊びの中身（絵も音も知らない。node だけで動く）
-import {CFG} from './cfg.js?v=2026-12-29b';
+import {CFG} from './cfg.js?v=2026-12-29c';
 const cl=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,PI=Math.PI,wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a};
 export const TL=CFG.board.tile,N=CFG.board.n,HALF=N*TL/2;
 export const cx=i=>(i+.5)*TL-HALF,ti=x=>cl(Math.floor((x+HALF)/TL),0,N-1);
@@ -52,7 +52,7 @@ export function makeSim(lv=1,seed=1,{tutor=false}={}){
         break}
       case'hop':{const u=cl(e.t/e.d,0,1),k=u*u*(3-2*u);e.x=e.sx+(cx(e.i)-e.sx)*k;e.z=e.sz+(cx(e.j)-e.sz)*k;e.y=Math.sin(PI*u)*(e.kind==='pawn'?.22:1.1);face(6);if(u>=1){e.st='idle';e.t=0;e.y=0;ev('thud',{e})}break}
       case'wind':cue(e);face(3);if(e.t>=windT(e)){e.st='strike';e.t-=windT(e);e.sx=e.x;e.sz=e.z;const r=e.red[0];e.gx=cx(r[0]);e.gz=cx(r[1]);if(e.ti>=0){e.i=e.ti;e.j=e.tj;e.ti=e.tj=-1}ev('lunge',{e})}break;
-      case'strike':{cue(e);const u=cl(e.t/c.hit,0,1);if(e.kind==='pawn'){const k=u*u*(e.mid?.78:.62);e.x=e.sx+(e.gx-e.sx)*k;e.z=e.sz+(e.gz-e.sz)*k;e.y=Math.sin(PI*u)*(e.mid?.8:.35)}else{const k=u;e.x=e.sx+(e.gx-e.sx)*k;e.z=e.sz+(e.gz-e.sz)*k;e.y=Math.sin(PI*Math.pow(u,.75))*2.1}
+      case'strike':{cue(e);const u=cl(e.t/c.hit,0,1);if(e.kind==='pawn'){const k=u*u*(e.mid?.78:.62);e.x=e.sx+(e.gx-e.sx)*k;e.z=e.sz+(e.gz-e.sz)*k;e.y=e.mid?0:Math.sin(PI*u)*.35}else{const k=u;e.x=e.sx+(e.gx-e.sx)*k;e.z=e.sz+(e.gz-e.sz)*k;e.y=Math.sin(PI*Math.pow(u,.75))*2.1}
         if(u>=1){e.y=0;const h=inRed(e);ev('land',{e,h});if(h&&damage(e))break;if(e.st==='strike'){e.st='rec';e.t=0;e.red=[]}}break}
       case'rec':{const k=cl(e.t/.3,0,1),b=1-Math.exp(-9*dt);if(e.kind==='pawn'&&e.t>.12){e.x+=(cx(e.i)-e.x)*b;e.z+=(cx(e.j)-e.z)*b}if(e.t>c.rec*(rg?.7:1)){e.st='idle';e.t=0;e.cd=rr(c.cd)*L.cd;e.rest=.2;e.path=null}break}
       case'stag':{const b=1-Math.exp(-8*dt);e.x+=(cx(e.i)-e.x)*b;e.z+=(cx(e.j)-e.z)*b;e.y=Math.max(0,(e.y0||0)*(1-e.t/.25));if(e.t>e.d){e.st='idle';e.t=0;e.cd=rr(c.cd)*L.cd;e.rest=.3;e.path=null}break}
@@ -94,7 +94,7 @@ export function makeSim(lv=1,seed=1,{tutor=false}={}){
       if(!p.ps&&p.t>.05){p.ps=1;let n=0;for(const q of live()){if(q.y>1.2||q.st==='wind'||q.st==='strike'||q.st==='stag')continue;const d=dist(q)-q.c.r;if(d<G.push){const a=Math.atan2(q.x-p.x,q.z-p.z);crack(q,1,a,'push');stagger(q,.5,a,1);n++}}if(n)ev('push',{n})}
       if(p.t>=G.hold||p.t>=G.min&&!i.par){p.act=null;p.cool=G.cool}}
     else if(p.act==='pok'){p.vx*=Math.exp(-7*dt);p.vz*=Math.exp(-7*dt);if(p.t>=.46||m>.4&&p.t>.24)p.act=null}
-    else if(p.act==='kime'){p.vx=p.vz=0;const K=CFG.kime;if(!p.done&&p.t>=K.snap){p.done=true;shatter()}if(p.t>=(p.cine?K.cine:K.d)){p.act=null;p.inv=1}}
+    else if(p.act==='kime'){p.vx=p.vz=0;const K=CFG.kime;if(!p.done&&p.t>=K.snap){p.done=true;shatter()}if(p.t>=(p.cine?(p.kn<3?K.cineS:K.cine):K.d)){p.act=null;p.inv=1}}
     else if(p.act==='hit'){p.vx*=Math.exp(-6*dt);p.vz*=Math.exp(-6*dt);if(p.t>.42)p.act=null}
     else if(p.act==='down'){p.vx*=.9;p.vz*=.9}
     else{const ac=C.acc*dt,ex=tx-p.vx,ez=tz-p.vz,n=hyp(ex,ez);if(n<=ac){p.vx=tx;p.vz=tz}else{p.vx+=ex/n*ac;p.vz+=ez/n*ac}if(m>.15&&ok)p.face=Math.atan2(i.x,i.y)}

@@ -1,7 +1,7 @@
 // おじさんの体と動き。走る・歩くは 元の動き、戦いとしぐさは 姿勢のキー＋手足の逆算（IK）で作る
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {CFG,VERSION} from './cfg.js?v=2026-12-29b';
+import {CFG,VERSION} from './cfg.js?v=2026-12-29c';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),D=Math.PI/180,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,sm=t=>t*t*(3-2*t);
 const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1),m4=new T.Matrix4();
 // 向き(d)と 横の基準(h)から 回転を作る

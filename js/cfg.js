@@ -1,4 +1,4 @@
-export const VERSION='2026-12-29b';
+export const VERSION='2026-12-29c';
 // 調整値はここ（長さは m、時間は 秒）
 export const CFG={
   board:{n:8,tile:1.7},
@@ -9,8 +9,8 @@ export const CFG={
   // カサをひらく：min=軽く押したとき hold=押しつづけたとき push=ひらいた勢いで はじく距離 cnt=ふせいだ後 回転ぎりが出せる時間 cue=当たる何秒前に光るか
   guard:{min:.42,hold:1.0,cool:.20,push:1.25,cnt:1.1,cue:.44,slow:.16,slowT:.42},
   march:1.0,                                 // 駒が そろって 1マス進む 間かく
-  kime:{snap:.62,d:1.12,cineSnap:1.02,cine:2.35,world:.05,cineN:3,ges:['cuff','dust','specs','tie','jacket']},
-  pawn:{hp:5,parry:4,r:.52,step:.30,rest:[.45,1.0],wind:.74,hit:.15,rec:.45,cd:[.15,.8]},
+  kime:{snap:.62,d:1.12,cineSnap:1.02,cine:2.35,cineS:1.85,world:.05,cineN:1,ges:['cuff','dust','specs','tie','jacket']},
+  pawn:{hp:5,parry:4,r:.52,step:.30,rest:[.45,1.0],wind:.74,hit:.17,rec:.45,cd:[.15,.8]},
   knight:{hp:9,parry:5,r:.66,step:.50,rest:[.8,1.5],wind:.80,hit:.42,rec:1.0,cd:[.5,1.3]},
   rage:{speed:1.5,wind:.80,cd:.5},          // ヒビが入りきった駒は 速く 荒くなる
   score:{hit:10,block:50,just:250,kime:150,order:800,hurt:250,cont:1500},
