@@ -18,6 +18,11 @@ export const se={
   swing(n){if(!X)return;noi(T(),.15+.05*n,.30,'bandpass',500,2800-n*300,{q:1.3,a:.05})},
   // 石に当たる：かたい音＋石の鳴り
   hit(n,b){if(!X)return;const t=T(),f=R(.94,1.06)*(b?.7:1);noi(t,.05,.6,'highpass',1800,1200);noi(t,.12+.05*n,.6,'lowpass',2600*f,300,{rv:.4});osc('sine',(170-n*18)*f,46,t,.16+.06*n,.8);for(const[k,v,d]of[[1,.16,.16],[2.32,.10,.11],[4.1,.05,.07]])osc('triangle',620*f*k,600*f*k,t,d,v,{rv:.5});if(n===2)osc('sine',72,30,t,.4,.7)},
+  // カサが当たった重み（低い どすん）
+  heavy(n){if(!X)return;const t=T();osc('sine',n>1?95:135,30,t,n>1?.42:.2,n>1?.95:.6);noi(t,n>1?.3:.12,n>1?.55:.3,'lowpass',n>1?2000:1500,90,{rv:.7})},
+  cue(){if(!X)return;const t=T();for(const[k,v]of[[1,.17],[1.5,.10],[2.99,.05]])osc('sine',1760*k,1760*k,t,.26,v,{rv:.7})},
+  block(){if(!X)return;const t=T();osc('sine',170,60,t,.16,.7);noi(t,.09,.55,'bandpass',1500,500,{q:.7,rv:.4});osc('triangle',740,720,t,.18,.12,{rv:.6})},
+  march(n){if(!X)return;const t=T(),v=Math.min(1,.45+n*.12);osc('sine',82,30,t,.3,v);noi(t,.18,.4*v,'lowpass',700,80,{rv:.8})},
   full(n){if(!X)return;const t=T(),b=74+[0,3,5,7,10,12,15,17][Math.min(7,n-1)];noi(t,.10,.3,'highpass',3500,6000);[0,7,12].forEach((k,i)=>osc('sine',mt(b+k),mt(b+k),t+.03+i*.05,.9,.10,{rv:1.2}))},
   open(){if(!X)return;const t=T();noi(t,.07,.75,'lowpass',1700,500,{rv:.4});noi(t+.01,.16,.35,'bandpass',900,2600,{q:.8});osc('sine',150,70,t,.1,.5)},
   parry(j,n){if(!X)return;const t=T(),b=mt(76+Math.min(n,8));osc('sine',110,40,t,.35,.9);noi(t,.08,.7,'highpass',2500,4000,{rv:.7});for(const[k,v]of[[1,.17],[2.76,.10],[5.4,.06]])osc('sine',b*k,b*k*.998,t,j?1.3:.7,v,{rv:1.3});if(j){osc('sine',900,60,t,.6,.4,{sw:.5});osc('sine',b*1.5,b*1.5,t+.05,1.2,.10,{rv:1.4})}},

@@ -1,4 +1,4 @@
-// 仕上げ：にじむ光、色しらべ、「決め」のときは 金色だけ残して 白黒に
+// 仕上げ：にじむ光、色しらべ、「キメ」のときは 金色だけ残して 白黒に
 import * as T from 'three';
 const VS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 export function makePost(R,Q){

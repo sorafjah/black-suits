@@ -1,7 +1,7 @@
 // 夕方の大広間に うかぶ 大きなチェス盤
 import * as T from 'three';
-import {CFG} from './cfg.js?v=2026-12-29a';
-import {QUEEN,latheOf} from './pieces.js?v=2026-12-29a';
+import {CFG} from './cfg.js?v=2026-12-29b';
+import {QUEEN,latheOf} from './pieces.js?v=2026-12-29b';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export const FOG=0x577277;
 function marble(s,N){ // N×N マスの 石もよう
@@ -35,7 +35,7 @@ export function buildStage(scene,R){
   scene.add(new T.HemisphereLight(0xd4ecee,0x5a574e,.72));const rl=new T.DirectionalLight(0xffc98a,2.2);rl.position.set(-7,5,-9);scene.add(rl);const r2=new T.DirectionalLight(0xa8e4f0,1.5);r2.position.set(8,4,-7);scene.add(r2);
   // 映りこみ
   const es=new T.Scene();es.background=new T.Color(0x55686b);const pn=(x,y,z,w,h,c,k)=>{const q=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:2}));q.position.set(x,y,z);q.lookAt(0,0,0);es.add(q)};pn(-6,5,-6,3,9,0xffd6a0,7);pn(0,6,-8,2,8,0xffe2ba,6);pn(6,5,-5,3,8,0xc8f0f8,4);pn(0,9,0,8,8,0xe6f4f4,1.3);pn(-7,3,5,3,6,0xffe8cc,3);const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(es,.03).texture;scene.environmentIntensity=.42;pm.dispose();
-  // 赤いマス＝次に 攻撃される場所。わくが マスに重なった時が 当たる時
-  const tm=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{u:{value:0},m:{value:0},k:{value:0}},vertexShader:'varying vec2 v;void main(){v=(uv-.5)*2.4;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float u,m,k;void main(){float d=max(abs(v.x),abs(v.y));float a=0.;vec3 c=vec3(1.,.055,.02);float s=.47;a+=step(d,s)*(.26+.42*u*u);a+=smoothstep(.05,.0,abs(d-s+.03))*.85;if(k>.5)a*=.55+.45*step(.5,fract((v.x+v.y)*5.));float q=mix(1.16,s,u);float f=m*smoothstep(.035,.012,abs(d-q));c=mix(c,vec3(1.,.95,.86),f);a=max(a,f*(.5+.5*u));gl_FragColor=vec4(c*(1.+f*.8+u*.35),min(1.,a));}'});
+  // 赤いマス＝次に 攻撃される場所。m=1 で 白く光る（カサをひらく合図）
+  const tm=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{u:{value:0},m:{value:0},k:{value:0}},vertexShader:'varying vec2 v;void main(){v=(uv-.5)*2.4;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float u,m,k;void main(){float d=max(abs(v.x),abs(v.y));float a=0.;vec3 c=vec3(1.,.055,.02);float s=.47;a+=step(d,s)*(.34*u+.40*m);a+=smoothstep(.05,.0,abs(d-s+.03))*.85*u;if(k>.5)a*=.55+.45*step(.5,fract((v.x+v.y)*5.));c=mix(c,vec3(1.,.42,.20),m*.6);gl_FragColor=vec4(c*(1.+m*.7),min(1.,a));}'});
   const TP=Array.from({length:26},(_,i)=>{const q=new T.Mesh(new T.PlaneGeometry(CFG.board.tile*2.4,CFG.board.tile*2.4),tm());q.rotation.x=-Math.PI/2;q.position.y=.012+i*.0004;q.visible=false;q.renderOrder=1;scene.add(q);return q});
   return{key,sh,tiles:TP}}
