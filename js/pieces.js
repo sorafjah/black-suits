@@ -1,6 +1,6 @@
 // 大理石の駒。はじめから割れ目で分けておき、砕けるときは GPU で飛ばす
 import * as T from 'three';
-import {VERSION} from './cfg.js?v=2026-12-29d';
+import {VERSION} from './cfg.js?v=2026-12-29e';
 const NS=16,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 let sd=7;const rnd=()=>{sd=sd*16807%2147483647;return sd/2147483647};
 const lathe=(p,n=36)=>{const c=new T.CatmullRomCurve3(p.map(q=>V(q[0],q[1],0)),false,'centripetal');return new T.LatheGeometry(p.length>40?p.map(q=>new T.Vector2(...q)):p.map(q=>new T.Vector2(q[0],q[1])),n)};

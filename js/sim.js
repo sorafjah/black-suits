@@ -1,5 +1,5 @@
 // 遊びの中身（絵も音も知らない。node だけで動く）
-import {CFG} from './cfg.js?v=2026-12-29d';
+import {CFG} from './cfg.js?v=2026-12-29e';
 const cl=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,PI=Math.PI,wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a};
 export const TL=CFG.board.tile,N=CFG.board.n,HALF=N*TL/2;
 export const cx=i=>(i+.5)*TL-HALF,ti=x=>cl(Math.floor((x+HALF)/TL),0,N-1);

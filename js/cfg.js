@@ -1,4 +1,4 @@
-export const VERSION='2026-12-29d';
+export const VERSION='2026-12-29e';
 // 調整値はここ（長さは m、時間は 秒）
 export const CFG={
   board:{n:8,tile:1.7},

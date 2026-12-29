@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {CFG,VERSION} from './cfg.js?v=2026-12-29d';
-import {makeSim,rankOf,cx,TL} from './sim.js?v=2026-12-29d';
-import {makeMan} from './man.js?v=2026-12-29d';
-import {loadPieces} from './pieces.js?v=2026-12-29d';
-import {buildStage} from './stage.js?v=2026-12-29d';
-import {makePost} from './post.js?v=2026-12-29d';
-import {makeFx} from './fx.js?v=2026-12-29d';
-import * as au from './audio.js?v=2026-12-29d';
+import {CFG,VERSION} from './cfg.js?v=2026-12-29e';
+import {makeSim,rankOf,cx,TL} from './sim.js?v=2026-12-29e';
+import {makeMan} from './man.js?v=2026-12-29e';
+import {loadPieces} from './pieces.js?v=2026-12-29e';
+import {buildStage} from './stage.js?v=2026-12-29e';
+import {makePost} from './post.js?v=2026-12-29e';
+import {makeFx} from './fx.js?v=2026-12-29e';
+import * as au from './audio.js?v=2026-12-29e';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,ex=(k,d)=>1-Math.exp(-k*d),qs=new URLSearchParams(location.search);
 const GOLD=0xffb347,WARM=0xffe2b0,RED=0xff2a12,WHITE=0xffffff;
 // ---- 画質（重いときは 自動で下げる） ----

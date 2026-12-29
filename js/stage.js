@@ -1,7 +1,7 @@
 // 夕方の大広間に うかぶ 大きなチェス盤
 import * as T from 'three';
-import {CFG} from './cfg.js?v=2026-12-29d';
-import {QUEEN,latheOf} from './pieces.js?v=2026-12-29d';
+import {CFG} from './cfg.js?v=2026-12-29e';
+import {QUEEN,latheOf} from './pieces.js?v=2026-12-29e';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export const FOG=0x577277;
 function marble(s,N){ // N×N マスの 石もよう
