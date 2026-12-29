@@ -42,7 +42,7 @@ export const se={
 };
 // ---- 曲：ウォーキングベースの 渋いジャズ。駒を ためるほど 厚くなる ----
 export const music={start(){if(!X)return;if(!playing){next=X.currentTime+.08;step=0}playing=true;mus.gain.setTargetAtTime(.5,X.currentTime,.1)},stop(){playing=false},level(v){intens=v},
-  duck(v){if(!X)return;const t=X.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(v?.0001:.5,t,v?.03:.02)},hit(){if(!X||!playing)return;step=Math.ceil(step/64)*64;next=X.currentTime+.42;music.duck(false)},
+  duck(v){if(!X)return;const t=X.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(v?.0001:.5,t,v?.03:.02)},hit(d=.42){if(!X||!playing)return;step=Math.ceil(step/64)*64;next=X.currentTime+d;music.duck(false)},
   slow(v){if(!X||slow===v)return;slow=v;mf.frequency.cancelScheduledValues(X.currentTime);mf.frequency.setTargetAtTime(v?320:16000,X.currentTime,v?.03:.12)}};
 const CH=[[50,[60,65,69,76]],[43,[59,65,69,74]],[48,[59,64,67,74]],[45,[61,67,70,77]]],WK=[[0,3,7,9],[0,4,7,10],[0,4,7,11],[0,4,7,1]];
 function sched(){if(!X||!playing||X.state!=='running')return;if(next<X.currentTime-.3)next=X.currentTime+.05;const s=60/112/4;

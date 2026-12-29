@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {CFG,VERSION} from './cfg.js?v=2026-12-29c';
-import {makeSim,rankOf,cx,TL} from './sim.js?v=2026-12-29c';
-import {makeMan} from './man.js?v=2026-12-29c';
-import {loadPieces} from './pieces.js?v=2026-12-29c';
-import {buildStage} from './stage.js?v=2026-12-29c';
-import {makePost} from './post.js?v=2026-12-29c';
-import {makeFx} from './fx.js?v=2026-12-29c';
-import * as au from './audio.js?v=2026-12-29c';
+import {CFG,VERSION} from './cfg.js?v=2026-12-29d';
+import {makeSim,rankOf,cx,TL} from './sim.js?v=2026-12-29d';
+import {makeMan} from './man.js?v=2026-12-29d';
+import {loadPieces} from './pieces.js?v=2026-12-29d';
+import {buildStage} from './stage.js?v=2026-12-29d';
+import {makePost} from './post.js?v=2026-12-29d';
+import {makeFx} from './fx.js?v=2026-12-29d';
+import * as au from './audio.js?v=2026-12-29d';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,ex=(k,d)=>1-Math.exp(-k*d),qs=new URLSearchParams(location.search);
 const GOLD=0xffb347,WARM=0xffe2b0,RED=0xff2a12,WHITE=0xffffff;
 // ---- 画質（重いときは 自動で下げる） ----
@@ -25,7 +25,7 @@ function camera(real){
   if(k==='play'){let ax=0,az=0,n=0;for(const e of S.E)if(e.st!=='broken'){ax+=e.x-p.x;az+=e.z-p.z;n++}if(n){ax=cl(ax/n*.28,-1.5,1.5);az=cl(az/n*.30,-1.6,1.9)}
     const g=p.act==='kime'?.62:S.slow>0?.88:1;C.z+=(g-C.z)*ex(g<C.z?9:4,real);const b=C.z*far;tl.set(p.x*.80+ax*C.z,c.look+(1-C.z)*.35,p.z*.86-c.ahead*C.z+az*C.z);tp.set(tl.x,tl.y+(c.up-c.look)*b*(C.z<.95?C.z*1.0:1),tl.z+(c.back+c.ahead)*b)}
   else if(k==='front'){const a=.42;tl.set(p.x+(asp>1.3?1.05:0),1.02,p.z);tp.set(p.x+Math.sin(a)*4.6+.5,1.25,p.z+Math.cos(a)*4.6*(asp<1.5?1.15:1));f=30}
-  else if(k==='cine'){const u=cl(p.t/CFG.kime.cine),d=(4.3-.45*Math.min(1,p.t/.6)+.55*Math.max(0,u-.3))*far,y=C.yaw,sx=Math.cos(y),sz=-Math.sin(y);tl.set(p.x+sx*.12,1.12,p.z+sz*.12);tp.set(p.x+Math.sin(y)*d+sx*.25,1.45+.15*u,p.z+Math.cos(y)*d+sz*.25);f=40}
+  else if(k==='cine'){const u=cl(p.t/CFG.kime.cine),d=(4.5-.75*Math.min(1,p.t/CFG.kime.snap)+.9*Math.max(0,u-.38))*far,y=C.yaw,sx=Math.cos(y),sz=-Math.sin(y);tl.set(p.x+sx*.12,1.12,p.z+sz*.12);tp.set(p.x+Math.sin(y)*d+sx*.25,1.45+.15*u,p.z+Math.cos(y)*d+sz*.25);f=40}
   else{const u=Math.min(1,p.t/4),sx=(C.sx=(C.sx||0)+((mode==='end'?(asp<1.5?.70:.74)*Math.tan(.314)*asp*(asp<1.5?7.3:5.05):.35)-(C.sx||0))*ex(3,real));tl.set(p.x+sx,1.25,p.z);tp.set(p.x+sx+.35,1.05+u*.3,p.z+(3.3+u*1.7)*(asp<1.5?1.45:1));f=36}
   if(k!==C.kind){if(!(C.kind===''||k==='play'&&C.kind==='front')||mode==='how')C.cut=true;C.kind=k}
   const a=C.cut?1:ex(k==='play'?(C.z<.95?11:7):10,real);C.pos.lerp(tp,a);C.look.lerp(tl,a);C.fov+=(f-C.fov)*(C.cut?1:ex(6,real));C.cut=false;C.sh*=Math.exp(-9*real);
@@ -68,7 +68,7 @@ function stage(list){const p=S.p,fy=C.yaw,fx_=Math.sin(fy),fz=Math.cos(fy),rx=Ma
   L.forEach((e,i)=>{const q=of(e);if(!q)return;const[u,v]=used[i%used.length],x=p.x+rx*u*k-fx_*v,z=p.z+rz*u*k-fz*v;q.stage={x,z,yaw:Math.atan2(p.x+fx_*4-x,p.z+fz*4-z)}})}
 function events(){for(const e of S.ev){const p=S.p,q=e.e;switch(e.k){
   case'spawn':bind(q);fx.puff(v0.set(q.x,.1,q.z),8,{r:.4,s:.7,sp:1.6,d:.9,al:.6});break;
-  case'thud':au.se.thud(q.kind==='knight'?.6:.3);{const k=q.kind==='knight'?1:.5;for(let i=0;i<4*k+2;i++)fx.spark(v0.set(q.x,.05,q.z),1,2.2,WARM,{d:.35,w:.010});const o=of(q);if(o)o.sq=.10}break;
+  case'thud':au.se.thud(q.kind==='knight'?1.1:.7);{const kn=q.kind==='knight',near=Math.hypot(q.x-p.x,q.z-p.z)<5;fx.puff(v0.set(q.x,.06,q.z),kn?9:5,{r:q.c.r,s:kn?.7:.5,sp:kn?2:1.3,d:.7,al:.6});if(near)C.sh=Math.max(C.sh,kn?1.1:.55)}{const k=q.kind==='knight'?1:.5;for(let i=0;i<4*k+2;i++)fx.spark(v0.set(q.x,.05,q.z),1,2.2,WARM,{d:.35,w:.010});const o=of(q);if(o)o.sq=.10}break;
   case'wave':pop(e.n===CFG.waves.length-1?`<small>さいごの ${rb('一手','いって')}</small>チェックメイト`:`<small>ラウンド</small> ${e.n+1}`,'wave');au.se.wave();ordHud();$('ord').classList.add('new');break;
   case'swing':au.se.swing(e.n);trail=[];break;
   case'hit':{const h=q.kind==='pawn'?.95:1.15,hx=Math.sin(e.a),hz=Math.cos(e.a),par=e.kind==='parry'||e.kind==='push',n=par?0:+e.kind[1],big=n>=2;v0.set(q.x-hx*q.c.r*.7,h+q.y,q.z-hz*q.c.r*.7);v1.set(-hx,.5,-hz);if(!par){au.se.hit(Math.min(2,n),q.kind==='knight');au.se.heavy(n)}
@@ -90,7 +90,7 @@ function events(){for(const e of S.ev){const p=S.p,q=e.e;switch(e.k){
   case'hurt':au.se.hurt();man.mess=Math.min(1,man.mess+.4);hurtF=1;C.sh=2.2;man.flare(4);fx.spark(v0.set(p.x,1.2,p.z),14,5,WHITE,{d:.35});navigator.vibrate&&navigator.vibrate(40);if(S.tutor===2){tip(`${rb('敵','てき')}が <b>キラッ</b>と ${rb('光','ひか')}ったら ${PAR}`)}break;
   case'nokime':au.se.no();if(!tip.b||time-tip.b>6){tip.b=time;tip(`まだ ヒビの ${rb('駒','こま')}が ない。${ATK}で ヒビを ${rb('入','い')}れる`);tipT=2.6}break;
   case'kime':$('pop').className='';au.music.duck(true);au.se.hush();bw=1;C.yaw=e.cine?camYaw():0;p.face=C.yaw;if(e.cine){p.yaw=C.yaw;stage(p.list)}$('hud').classList.add('cine');setTimeout(()=>au.se.cloth(),260);break;
-  case'shatter':{const n=e.n,big=n>=3;au.se.snap();au.se.shatter(n,big);au.music.hit();man.flare(p.ges==='jacket'?-7:-3.5);whiteF=big?.14:.08;bw=0;C.sh=big?2.4:1.3;
+  case'shatter':{const n=e.n,big=n>=3;au.se.snap();au.se.shatter(n,big);au.music.hit(1.3);man.flare(p.ges==='jacket'?-7:-3.5);whiteF=big?.14:.08;bw=0;C.sh=big?2.4:1.3;
     for(const q of e.list){const o=of(q),x=o&&o.stage?o.stage.x:q.x,z=o&&o.stage?o.stage.z:q.z;v0.set(x,.9,z);fx.spark(v0,10,6,GOLD,{d:.8,w:.014});fx.puff(v2.set(x,.1,z),5,{r:.5,s:.7,sp:1.8,d:1,al:.5});for(let i=0;i<3;i++){const a=Math.random()*6.28;fx.chips(v0,4,v1.set(Math.sin(a),0,Math.cos(a)),5)}}
     pop((n>=5?'チェックメイト':n>=3?`${n}${TAI}まとめて`:n===2?`2${TAI}まとめて`:'チェック')+`<small class="ps">${POSE[Math.min(n,5)-1]}</small><small class="sc">＋${e.sc.toLocaleString()}</small>`,p.cine?'mate':'kime');break}
   case'order':au.se.order();ordHud();$('ord').classList.add('hit');break;
@@ -120,12 +120,16 @@ function visuals(dt,real){
   man.root.position.set(p.x,0,p.z);man.root.rotation.y=p.yaw+(p.act==='atk'&&p.n===3?6.2832*(u=>u*u*(3-2*u))(cl((p.t-.05)/.30)):0);
   // カサの 太い軌跡
   if(p.act==='atk'&&arcId!==p.id&&p.t>CFG.atk.step[p.n].hit-[.05,.05,.03,.10][p.n]){arcId=p.id;const x=p.x,z=p.z,y=p.yaw;if(p.n===0)fx.arc(x,1.25,z,y,-.34,2.0,.30,WARM,1);else if(p.n===1)fx.arc(x,1.30,z,y,-.42,2.05,.32,WARM,-1,.42);else if(p.n===3){fx.arc(x,1.15,z,y,0,2.7,.34,GOLD,1);fx.arc(x,1.15,z,y+Math.PI,0,2.7,.34,GOLD,1);fx.puff(v0.set(x,.06,z),18,{r:1.6,s:.55,sp:2.8,d:.6,al:.55})}
-    else{const s=Math.sin(y),c=Math.cos(y);fx.puff(v0.set(x+s*.8,.06,z+c*.8),5,{r:.3,s:.5,sp:1.6,d:.45,al:.5});fx.spark(v1.set(x+s*2.3,1.24,z+c*2.3),7,3,WARM,{dir:v2.set(s,0,c),k:2,d:.25,w:.008})}}
+    else{const s=Math.sin(y),c=Math.cos(y);fx.arc(x,1.1,z,y,-.15,2.25,.34,WARM,1,1.15);fx.puff(v0.set(x+s*.8,.06,z+c*.8),5,{r:.3,s:.5,sp:1.6,d:.45,al:.5});fx.spark(v1.set(x+s*2.3,1.24,z+c*2.3),7,3,WARM,{dir:v2.set(s,0,c),k:2,d:.25,w:.008})}}
   if(p.act==='kime'&&p.t>.55||S.phase==='win'&&p.t>.7)man.mess=0;
-  let a={atk:'a'+p.n,par:'pr',pok:'ps',hit:'hit',down:'down',win:'win',kime:p.ges}[p.act]||null,t=p.t;const act2=S.stop>0?0:dt;
+  let a={atk:'a'+p.n,par:'pr',pok:'ps',hit:'hit',down:'down',win:'win',kime:p.ges}[p.act]||null,t=p.t,ct;
+  // キメ：ポーズを 決めて 止まる（ためる）→ 砕ける → しばらく そのまま
+  if(p.act==='kime'){const s=CFG.kime.snap+1.2;t=p.t<.62?p.t:p.t<s?.62:.62+(p.t-s)}
+  if(p.act==='down')ct=p.t*1.3;
+  if(a==='a2'){const{hit:h,d}=CFG.atk.step[2];ct=t<h?.12+t/h*.45:t<h+.24?.57+(t-h)/.24*.2:.77+(t-h-.24)/(d-h-.24)*.45}const act2=S.stop>0?0:dt;
   if(!a&&p.idle>3.5&&mode==='play'){const c=Math.floor((p.idle-3.5)/5),u=(p.idle-3.5)%5;if(u<1.1){a=['specs','cuff','dust'][c%3];t=u}}
   if(mode==='how'){const u=time%6.5;if(u>2&&u<3.1){a=['specs','cuff','tie'][Math.floor(time/6.5)%3];t=u-2}}
-  man.pose(a,t,mv?p.speed:0,p.act?p.id:9999,act2,{ax,az,time,fade:p.act==='atk'?(p.n===3?.03:.05):p.act==='par'?.04:a&&!p.act?.2:p.act==='kime'?.14:undefined});man.tipW.copy(man.tip);
+  man.pose(a,t,mv?p.speed:0,p.act?p.id:9999,act2,{ax,az,time,ct,fade:p.act==='atk'?(p.n===3?.03:.05):p.act==='par'?.04:a&&!p.act?.2:p.act==='kime'?.14:undefined});man.tipW.copy(man.tip);
   if(mv&&p.speed>.6&&mode==='play'){foot+=dt*(p.speed>1.9?p.speed*.86:p.speed*1.55);if(foot>1){foot-=1;au.se.foot(p.speed/5);if(p.speed>3)fx.spark(v0.set(p.x,.03,p.z),1,1,WARM,{d:.25,w:.008})}}
   // 傘の あと
   if(p.act==='atk'&&p.t<CFG.atk.step[p.n].hit+.10&&S.stop<=0){trail.push([man.grip.clone(),man.tip.clone(),time]);}else if(trail.length&&time-trail[0][2]>.12)trail.shift();

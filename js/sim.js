@@ -1,5 +1,5 @@
 // 遊びの中身（絵も音も知らない。node だけで動く）
-import {CFG} from './cfg.js?v=2026-12-29c';
+import {CFG} from './cfg.js?v=2026-12-29d';
 const cl=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,PI=Math.PI,wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a};
 export const TL=CFG.board.tile,N=CFG.board.n,HALF=N*TL/2;
 export const cx=i=>(i+.5)*TL-HALF,ti=x=>cl(Math.floor((x+HALF)/TL),0,N-1);
@@ -50,7 +50,7 @@ export function makeSim(lv=1,seed=1,{tutor=false}={}){
             if(b){e.st='wind';e.t=0;e.cued=false;e.ti=b[0];e.tj=b[1];e.red=[[b[0],b[1]]];for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]])if(b[0]+u>=0&&b[0]+u<N&&b[1]+v>=0&&b[1]+v<N)e.red.push([b[0]+u,b[1]+v]);const ddi=b[0]-e.i,ddj=b[1]-e.j;e.path=Math.abs(ddi)>Math.abs(ddj)?[[e.i+Math.sign(ddi),e.j],[e.i+ddi,e.j]]:[[e.i,e.j+Math.sign(ddj)],[e.i,e.j+ddj]];ev('wind',{e,d:windT(e)+c.hit});break}}
           if(go1&&go.length){const b=go.map(q=>[q,Math.abs(hyp(q[0]-pi,q[1]-pj)-2.236)+rnd()*.8+(Math.max(Math.abs(q[0]-pi),Math.abs(q[1]-pj))<=1?3:0)]).sort((a,b)=>a[1]-b[1])[0][0];hop(e,b)}}
         break}
-      case'hop':{const u=cl(e.t/e.d,0,1),k=u*u*(3-2*u);e.x=e.sx+(cx(e.i)-e.sx)*k;e.z=e.sz+(cx(e.j)-e.sz)*k;e.y=Math.sin(PI*u)*(e.kind==='pawn'?.22:1.1);face(6);if(u>=1){e.st='idle';e.t=0;e.y=0;ev('thud',{e})}break}
+      case'hop':{const u=cl(e.t/e.d,0,1),v=cl(u/.84,0,1),k=v*v*(3-2*v);/* ゆっくり 持ち上がって、重く 落ちる */e.x=e.sx+(cx(e.i)-e.sx)*k;e.z=e.sz+(cx(e.j)-e.sz)*k;e.y=(u<.78?Math.sin(u/.78*PI/2):1-Math.pow((u-.78)/.22,2))*(e.kind==='pawn'?.34:1.2);face(6);if(u>=1){e.st='idle';e.t=0;e.y=0;ev('thud',{e})}break}
       case'wind':cue(e);face(3);if(e.t>=windT(e)){e.st='strike';e.t-=windT(e);e.sx=e.x;e.sz=e.z;const r=e.red[0];e.gx=cx(r[0]);e.gz=cx(r[1]);if(e.ti>=0){e.i=e.ti;e.j=e.tj;e.ti=e.tj=-1}ev('lunge',{e})}break;
       case'strike':{cue(e);const u=cl(e.t/c.hit,0,1);if(e.kind==='pawn'){const k=u*u*(e.mid?.78:.62);e.x=e.sx+(e.gx-e.sx)*k;e.z=e.sz+(e.gz-e.sz)*k;e.y=e.mid?0:Math.sin(PI*u)*.35}else{const k=u;e.x=e.sx+(e.gx-e.sx)*k;e.z=e.sz+(e.gz-e.sz)*k;e.y=Math.sin(PI*Math.pow(u,.75))*2.1}
         if(u>=1){e.y=0;const h=inRed(e);ev('land',{e,h});if(h&&damage(e))break;if(e.st==='strike'){e.st='rec';e.t=0;e.red=[]}}break}
@@ -99,7 +99,7 @@ export function makeSim(lv=1,seed=1,{tutor=false}={}){
     else if(p.act==='down'){p.vx*=.9;p.vz*=.9}
     else{const ac=C.acc*dt,ex=tx-p.vx,ez=tz-p.vz,n=hyp(ex,ez);if(n<=ac){p.vx=tx;p.vz=tz}else{p.vx+=ex/n*ac;p.vz+=ez/n*ac}if(m>.15&&ok)p.face=Math.atan2(i.x,i.y)}
     p.x=cl(p.x+p.vx*dt,-HALF+.35,HALF-.35);p.z=cl(p.z+p.vz*dt,-HALF+.35,HALF-.35);p.yaw=wrap(p.yaw+wrap(p.face-p.yaw)*(1-Math.exp(-(p.act==='atk'||p.act==='par'?30:C.turn)*dt)));p.speed=hyp(p.vx,p.vz);p.idle=p.act||p.speed>.2?0:p.idle+dt}
-  S.cont=()=>{p.hp=CFG.hero.hp;S.phase='play';act('kime',{list:[],cine:false,kn:0,ges:'jacket'});p.inv=2.5;S.st.cont++;S.score=Math.max(0,S.score-CFG.score.cont);for(const e of S.E)if(e.st!=='broken'&&e.st!=='spawn')stagger(e,1.2,Math.atan2(e.x-p.x,e.z-p.z),1);ev('cont')};
+  S.cont=()=>{p.hp=CFG.hero.hp;S.phase='play';act('kime',{list:[],cine:false,kn:0,ges:'jacket'});p.done=true;p.inv=2.5;S.st.cont++;S.score=Math.max(0,S.score-CFG.score.cont);for(const e of S.E)if(e.st!=='broken'&&e.st!=='spawn')stagger(e,1.2,Math.atan2(e.x-p.x,e.z-p.z),1);ev('cont')};
   function waves(dt){
     if(S.tutor){lesson(dt);return}
     if(S.phase!=='play')return;const al=S.E.filter(e=>e.st!=='broken');
@@ -115,7 +115,7 @@ export function makeSim(lv=1,seed=1,{tutor=false}={}){
     else if(S.tutor===3){if(e&&e.st!=='broken')e.cd=9;if(!e&&S.st.broke){S.tutor=0;S.waveT=1.6;S.score=0;S.chain=0;S.st={parry:0,just:0,max:0,broke:0,taken:0,time:0,orders:0,cont:0,maxChain:0};ev('tut',{n:0})}}}
   S.skip=()=>{if(S.tutor){S.tutor=0;S.E=[];S.waveT=.6;S.score=0;ev('tut',{n:0})}};
   S.step=dt0=>{const dt=Math.min(dt0,1/30);S.t+=dt;if(S.stop>0){S.stop-=dt;S.world=0;for(const k of['atk','par','kim'])if(S.input[k+'P']){p.buf[k]=.25;S.input[k+'P']=false}return}
-    S.slow=Math.max(0,S.slow-dt);const K=CFG.kime;let w=1;if(p.act==='kime')w=p.t<K.snap?K.world:p.cine?.5:.6;else if(S.slow>0)w=CFG.guard.slow;else if(S.tutor===2&&p.act!=='par'&&S.E.some(e=>e.cued&&(e.st==='wind'||e.st==='strike')))w=.3;if(S.phase==='down')w=.12;S.world=w;
+    S.slow=Math.max(0,S.slow-dt);const K=CFG.kime;let w=1;if(p.act==='kime')w=p.t<K.snap?K.world:p.cine?.38:.6;else if(S.slow>0)w=CFG.guard.slow;else if(S.tutor===2&&p.act!=='par'&&S.E.some(e=>e.cued&&(e.st==='wind'||e.st==='strike')))w=.3;if(S.phase==='down')w=.12;S.world=w;
     if(S.phase==='play'&&!S.tutor){S.mT-=dt*w;if(S.mT<=0){S.mT=CFG.march*(.4+.6*L.cd);S.mN++;const n=S.E.filter(e=>e.st==='idle'&&!e.full).length;if(n)ev('march',{n})}}
     hero(p.act==='pok'&&S.slow>0?dt*.7:dt,dt);for(const e of S.E)foe(e,e.st==='broken'?dt:dt*w);if(S.phase==='play'&&!S.tutor)S.st.time+=dt;waves(dt);S.E=S.E.filter(e=>e.st!=='broken'||e.t<4)};
   return S}

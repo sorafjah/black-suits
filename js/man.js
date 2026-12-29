@@ -1,7 +1,7 @@
 // おじさんの体と動き。走る・歩くは 元の動き、戦いとしぐさは 姿勢のキー＋手足の逆算（IK）で作る
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {CFG,VERSION} from './cfg.js?v=2026-12-29c';
+import {CFG,VERSION} from './cfg.js?v=2026-12-29d';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),D=Math.PI/180,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,sm=t=>t*t*(3-2*t);
 const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1),m4=new T.Matrix4();
 // 向き(d)と 横の基準(h)から 回転を作る
@@ -85,6 +85,7 @@ export async function makeMan(){
   for(const s of['L','R']){lim['arm'+s]=frame(dir('arm'+s,'fore'+s),X).invert();lim['fore'+s]=frame(dir('fore'+s,'hand'+s),X).invert();lim['leg'+s]=frame(dir('leg'+s,'shin'+s),X).invert();lim['shin'+s]=frame(dir('shin'+s,'foot'+s),X).invert();
     const pn=V(s==='L'?-.801:.801,-.356,-.481),hd=dir('hand'+s,'fing'+s);lim['hand'+s]=frame(hd,V().crossVectors(hd,pn).multiplyScalar(s==='L'?1:-1)).invert()} // 手：指の向き と 親指の向き
   const mixer=new T.AnimationMixer(sc),clip={};for(const a of f.animations){const c=mixer.clipAction(a);c.play();c.setEffectiveWeight(0);clip[a.name]=c}
+  const moves=await(await fetch('model/moves.json?v='+VERSION)).json();for(const n in moves){const c=new T.AnimationClip(n,-1,moves[n].map(([k,t,v])=>new(k.endsWith('.position')?T.VectorKeyframeTrack:T.QuaternionKeyframeTrack)(k,t,v)));const a=mixer.clipAction(c);a.play();a.setEffectiveWeight(0);clip[n]=a}
   const A={},W={},PW={};for(const n of names){A[n]=Q();W[n]=Q();PW[n]=V()}const hipP=V(),e=new T.Euler(0,0,0,'YXZ'),q0=Q(),q1=Q(),v0=V(),v1=V(),v2=V(),v3=V(),v4=V();
   const eul=(r,o)=>o.setFromEuler(e.set(r[0]*D,r[1]*D,r[2]*D));
   const place=(n,wq)=>{const p=R[n].par;W[n].copy(wq);A[n].copy(p?W[p]:q1.identity()).invert().multiply(wq)};
@@ -137,7 +138,10 @@ export async function makeMan(){
       fade=Math.min(1,fade+dt/fadeD);const F=sm(fade);
       // 移動：立つ → 歩く → 走る
       const mv=act?0:cl(sp/.9),run=cl((sp-1.6)/1.4);ph+=dt*(run>.5?sp/3.5/.667:sp/.97/1.333);const w={Formal:mv*(1-run),Run:mv*run,Walk:0,Idle:0};
-      const P1=act?sample(act,t):sample('sway',(o.time||0)%3.2);solve(P1);const pl=P1.pl;let hy=hipP;const u=cs.u,wantU=v4.copy(Ud);let op=P1.o,sn=P1.s;
+      const P1=act?sample(act,t):sample('sway',(o.time||0)%3.2);solve(P1);
+      // 斬る・たおれる は モーションキャプチャの 動き（threejs の おじさんから）
+      const CL=act==='a2'?'Slash':act==='down'?'Down':null;
+      if(CL){for(const n in clip)clip[n].setEffectiveWeight(n===CL?1:0);clip[CL].time=Math.min(o.ct??t,clip[CL].getClip().duration-.001);mixer.update(0);for(const n of names)if(n!=='glass'&&n!=='tie')A[n].copy(B[n].quaternion);hipP.copy(B.hips.position);solveGrip()}const pl=P1.pl;let hy=hipP;const u=cs.u,wantU=v4.copy(Ud);let op=P1.o,sn=P1.s;
       if(mv>.001){for(const n in clip)clip[n].setEffectiveWeight(w[n]||0);for(const n of['Formal','Run'])clip[n].time=(ph%1)*clip[n].getClip().duration;mixer.update(0);
         for(const n of names)if(n!=='glass'&&n!=='tie')A[n].slerp(B[n].quaternion,mv);A.fingR.slerp(A.fingR,0);hipP.lerp(B.hips.position,mv);solveGrip();wantU.lerp(runU,mv).normalize()}
       for(const n of names)cur[n].copy(snap[n]).slerp(A[n],F);cs.hip.lerpVectors(ss.hip,hipP,F);u.lerpVectors(ss.u,wantU,F);if(u.lengthSq()<.05)u.set(-1,0,.2);u.normalize();cs.o=ss.o+(op-ss.o)*Math.min(1,fade*1.4);cs.s=ss.s+(sn-ss.s)*F;
@@ -152,7 +156,7 @@ export async function makeMan(){
       // 傘を 手のひらに
       B.handR.getWorldQuaternion(q0);palm.set(0,.085,0);const pnl=v1.crossVectors(thumbL.R,v0.set(0,1,0)).normalize();palm.addScaledVector(pnl,.022);palm.applyMatrix4(B.handR.matrixWorld);root.worldToLocal(palm);
       if(pl){if(!M.planted)M.planted=um.position.clone().setY(.955);um.position.copy(M.planted);uq.setFromUnitVectors(Y,v0.set(0,-1,0));um.quaternion.slerp(uq,.5)}
-      else{M.planted=null;um.position.copy(palm);uq.setFromUnitVectors(Y,u);um.quaternion.copy(uq)}
+      else{M.planted=null;um.position.copy(palm);if(CL){root.getWorldQuaternion(um2).invert();B.handR.getWorldQuaternion(q0).premultiply(um2);u.copy(thumbL.R).applyQuaternion(q0).normalize()}uq.setFromUnitVectors(Y,u);um.quaternion.copy(uq)}
       um.userData.set(cl(cs.o),cs.s);um.updateMatrixWorld(true);M.tip.set(0,.95,0).applyMatrix4(um.matrixWorld);M.grip.set(0,.25,0).applyMatrix4(um.matrixWorld)}};
   function solveGrip(){A.fingR.copy(R.fingR.l).premultiply(q0.setFromAxisAngle(thumbL.R,-100*D))}
   return M}
